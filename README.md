@@ -13,7 +13,7 @@ Anything missing one or more rules is marked **weak**, with a live strength bar 
 
 ## Project Files
 * `index.html` — Standalone browser UI with show/hide password toggle, live strength bar, status feedback, and rules box.
-* `password_checker_v2.py` — Updated CLI version aligned with the 4-rule evaluation and percentage score.
+* `main.py` — Updated CLI version aligned with the 4-rule evaluation and percentage score.
 * Original `.py` script — Kept untouched as the initial elementary implementation.
 
 ## Usage
@@ -25,4 +25,4 @@ Open `index.html` directly in any web browser (or serve it via GitHub Pages) and
 Run the updated script:
 
 ```bash
-python password_checker_v2.py
+python main.py
