@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10151b" />
+  <title>Password Strength Checker</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f4f7f5;
+      --muted: #9ca9a5;
+      --line: rgba(220, 236, 229, .12);
+      --panel: rgba(23, 31, 35, .88);
+      --mint: #b7f77b;
+      --mint-deep: #18331f;
+      --bg: #10151b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      background: radial-gradient(ellipse at 18% 7%, rgba(93, 145, 92, .15), transparent 34%),
+                  radial-gradient(ellipse at 86% 83%, rgba(69, 108, 131, .12), transparent 36%), var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: grid; place-items: center; padding: 36px 20px;
+    }
+    .shell { width: min(100%, 1040px); display: grid; grid-template-columns: .88fr 1.12fr; gap: 20px; align-items: stretch; }
+    .intro { padding: 30px 20px 30px 4px; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow { color: var(--mint); font-size: .73rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--mint); }
+    h1 { margin: 22px 0 16px; max-width: 440px; font-size: clamp(2.6rem, 5.7vw, 4.8rem); line-height: .99; letter-spacing: -.065em; font-weight: 650; }
+    h1 span { color: var(--mint); }
+    .lede { max-width: 360px; color: var(--muted); line-height: 1.7; font-size: .98rem; margin: 0; }
+    .privacy { margin-top: 46px; display: flex; gap: 12px; align-items: center; color: #b9c5c0; font-size: .82rem; }
+    .privacy-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 12px; color: var(--mint); }
+    .card { background: linear-gradient(145deg, rgba(27, 36, 40, .96), rgba(20, 27, 32, .96)); border: 1px solid var(--line); border-radius: 25px; padding: clamp(22px, 4vw, 38px); box-shadow: 0 28px 90px rgba(0,0,0,.3); }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 30px; }
+    .card-head h2 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; font-weight: 650; }
+    .card-head p { margin: 7px 0 0; color: var(--muted); font-size: .85rem; }
+    .local-tag { flex: none; padding: 7px 10px; color: #c7d3ce; border: 1px solid var(--line); border-radius: 999px; font-size: .7rem; letter-spacing: .04em; }
+    .field-label { display: block; margin-bottom: 10px; font-size: .83rem; font-weight: 600; color: #d9e2de; }
+    .input-wrap { display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid rgba(220,236,229,.2); background: rgba(8,13,17,.52); border-radius: 14px; transition: border-color .2s, box-shadow .2s; }
+    .input-wrap:focus-within { border-color: rgba(183,247,123,.65); box-shadow: 0 0 0 4px rgba(183,247,123,.08); }
+    input { min-width: 0; flex: 1; padding: 12px 12px; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: .96rem; letter-spacing: .04em; }
+    input::placeholder { color: #71807b; letter-spacing: 0; }
+    button { font: inherit; cursor: pointer; }
+    .icon-btn { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 10px; border: 0; color: #b9c5c0; background: transparent; transition: background .2s, color .2s; }
+    .icon-btn:hover { background: rgba(255,255,255,.07); color: var(--mint); }
+    .icon-btn:focus-visible, input:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+    .meter { margin-top: 26px; }
+    .meter-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+    .meter-label { color: #b6c2bd; font-size: .79rem; }
+    .status { font-size: .8rem; font-weight: 700; color: #82918b; }
+    .status.weak { color: #ff9c8c; }.status.medium { color: #ffd17c; }.status.strong { color: var(--mint); }
+    .track { height: 7px; overflow: hidden; border-radius: 99px; background: rgba(231,241,236,.1); }
+    .fill { width: 0; height: 100%; border-radius: inherit; background: #ff806e; transition: width .35s ease, background-color .25s ease; }
+    .rule-heading { display: flex; justify-content: space-between; align-items: center; margin: 30px 0 13px; }
+    .rule-heading h3 { margin: 0; font-size: .88rem; font-weight: 650; }
+    .rule-count { color: var(--muted); font-size: .75rem; }
+    .rules { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .rule { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 9px 11px; color: #aab7b1; font-size: .78rem; border: 1px solid rgba(220,236,229,.085); background: rgba(255,255,255,.018); border-radius: 11px; transition: border-color .2s, color .2s, background .2s; }
+    .check { flex: none; width: 19px; height: 19px; display: grid; place-items: center; border: 1px solid #56635e; border-radius: 50%; color: transparent; font-size: .7rem; transition: all .2s; }
+    .rule.passed { color: #e1eadf; border-color: rgba(183,247,123,.22); background: rgba(183,247,123,.045); }
+    .rule.passed .check { color: #142018; border-color: var(--mint); background: var(--mint); }
+    .hint { margin: 20px 0 0; padding-top: 17px; border-top: 1px solid var(--line); color: #82918b; font-size: .75rem; line-height: 1.55; }
+    @media (max-width: 760px) { .shell { max-width: 560px; grid-template-columns: 1fr; gap: 14px; } .intro { padding: 4px 4px 12px; } h1 { margin: 15px 0 12px; font-size: clamp(2.55rem, 12vw, 4rem); } .lede { max-width: 450px; } .privacy { display: none; } }
+    @media (max-width: 420px) { body { padding: 22px 14px; } .card { border-radius: 20px; } .rules { grid-template-columns: 1fr; gap: 7px; } .rule { min-height: 42px; } .local-tag { font-size: .64rem; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">A little more peace of mind</div>
+      <h1 id="page-title">Make your<br /><span>password</span><br />stronger.</h1>
+      <p class="lede">A quick, clear check to help you build a password that’s harder to guess and easier to trust.</p>
+      <div class="privacy"><span class="privacy-icon" aria-hidden="true">⌑</span><span>Your password stays in this browser.</span></div>
+    </section>
+
+    <section class="card" aria-labelledby="checker-title">
+      <header class="card-head">
+        <div><h2 id="checker-title">Password check</h2><p>Watch your strength improve as you type.</p></div>
+        <span class="local-tag">PRIVATE BY DESIGN</span>
+      </header>
+
+      <label class="field-label" for="passwordInput">Your password</label>
+      <div class="input-wrap">
+        <input id="passwordInput" type="password" placeholder="Enter a password to begin" autocomplete="new-password" aria-describedby="privacy-note" />
+        <button id="toggleBtn" class="icon-btn" type="button" aria-label="Show password" aria-pressed="false" title="Show password">
+          <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+
+      <div class="meter" aria-live="polite">
+        <div class="meter-top"><span class="meter-label">Strength</span><span id="statusText" class="status">Waiting for your password</span></div>
+        <div class="track" role="progressbar" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="barFill" class="fill"></div></div>
+      </div>
+
+      <div class="rule-heading"><h3>Strong passwords include</h3><span id="ruleCount" class="rule-count">0 of 5 complete</span></div>
+      <ul class="rules" aria-label="Password requirements">
+        <li class="rule" data-rule="length"><span class="check" aria-hidden="true">✓</span>At least 8 characters</li>
+        <li class="rule" data-rule="upper"><span class="check" aria-hidden="true">✓</span>One uppercase letter</li>
+        <li class="rule" data-rule="lower"><span class="check" aria-hidden="true">✓</span>One lowercase letter</li>
+        <li class="rule" data-rule="number"><span class="check" aria-hidden="true">✓</span>One number</li>
+        <li class="rule" data-rule="special"><span class="check" aria-hidden="true">✓</span>One special character</li>
+      </ul>
+      <p class="hint" id="privacy-note">Tip: a longer password or passphrase is often easier to remember and harder to guess.</p>
+    </section>
+  </main>
+  <script>
+    const passwordInput = document.getElementById("passwordInput");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const statusText = document.getElementById("statusText");
+    const barFill = document.getElementById("barFill");
+    const progress = document.querySelector('[role="progressbar"]');
+    const ruleCount = document.getElementById("ruleCount");
+    const rules = [...document.querySelectorAll(".rule")];
+
+    toggleBtn.addEventListener("click", () => {
+      const show = passwordInput.type === "password";
+      passwordInput.type = show ? "text" : "password";
+      toggleBtn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      toggleBtn.setAttribute("title", show ? "Hide password" : "Show password");
+      toggleBtn.setAttribute("aria-pressed", String(show));
+    });
+
+    function updateStrength(password) {
+      const checks = [
+        password.length >= 8,
+        /[A-Z]/.test(password),
+        /[a-z]/.test(password),
+        /\d/.test(password),
+        /[^A-Za-z0-9]/.test(password)
+      ];
+      const passed = checks.filter(Boolean).length;
+      const percent = passed * 20;
+      rules.forEach((rule, index) => rule.classList.toggle("passed", checks[index]));
+      ruleCount.textContent = `${passed} of 5 complete`;
+      progress.setAttribute("aria-valuenow", String(percent));
+      barFill.style.width = `${percent}%`;
+
+      let label = "Waiting for your password", state = "", color = "#ff806e";
+      if (password.length) {
+        if (passed === 5) { label = "Strong password"; state = "strong"; color = "#b7f77b"; }
+        else if (passed >= 3) { label = "Getting stronger"; state = "medium"; color = "#ffd17c"; }
+        else { label = "Needs a little work"; state = "weak"; color = "#ff806e"; }
+      }
+      statusText.textContent = label;
+      statusText.className = `status ${state}`.trim();
+      barFill.style.backgroundColor = color;
+    }
+    passwordInput.addEventListener("input", () => updateStrength(passwordInput.value));
+  </script>
+</body>
+</html>
